@@ -36,7 +36,10 @@ playButton.addEventListener('click',()=>{if(!gameReady){queuedStart=true;playBut
 let THREE;
 try{
  try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')}
- catch(firstError){THREE=await import('https://unpkg.com/three@0.160.0/build/three.module.js')}
+ catch(firstError){
+  try{THREE=await import('https://unpkg.com/three@0.160.0/build/three.module.js')}
+  catch(secondError){THREE=await import('https://esm.sh/three@0.160.0')}
+ }
 }catch(e){document.querySelector('.panel p').textContent='No se pudo cargar el motor 3D. Comprueba tu conexión e inténtalo otra vez.';playButton.disabled=false;playButton.textContent='REINTENTAR';throw e}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa9a9);scene.fog=new THREE.Fog(0x9aa9a9,55,175);
 const sky=new THREE.Mesh(new THREE.SphereGeometry(210,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{topColor:{value:new THREE.Color(0x244b70)},horizonColor:{value:new THREE.Color(0xd5b995)},bottomColor:{value:new THREE.Color(0x879b9d)}},vertexShader:"varying vec3 vWorldPosition;void main(){vec4 p=modelMatrix*vec4(position,1.0);vWorldPosition=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}",fragmentShader:"uniform vec3 topColor;uniform vec3 horizonColor;uniform vec3 bottomColor;varying vec3 vWorldPosition;void main(){float h=normalize(vWorldPosition).y;vec3 col=mix(bottomColor,horizonColor,smoothstep(-0.12,0.12,h));col=mix(col,topColor,smoothstep(0.08,0.72,h));gl_FragColor=vec4(col,1.0);}"}));scene.add(sky);
