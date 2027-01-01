@@ -11,4 +11,7 @@ class LUPAXCITY_API ALupaxCityGameMode : public AGameModeBase
 
 public:
     ALupaxCityGameMode();
+
+protected:
+    virtual void BeginPlay() override;
 };
