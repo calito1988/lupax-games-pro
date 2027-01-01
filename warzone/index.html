@@ -150,6 +150,9 @@ function stopLooking(e) {
 let lookPointerId = null;
 const lookSensitivity = 0.0032;
 
+let lookPointerId = null;
+const lookSensitivity = 0.0032;
+
 renderer.domElement.addEventListener('pointerdown', e => {
   if (innerWidth <= 700 && started && lookPointerId === null) {
     lookPointerId = e.pointerId;
@@ -182,6 +185,9 @@ function stopLooking(e) {
   dragging = false;
   lookPointerId = null;
 }
+
+renderer.domElement.addEventListener('pointerup', stopLooking);
+renderer.domElement.addEventListener('pointercancel', stopLooking);
 
 renderer.domElement.addEventListener('pointerup', stopLooking);
 renderer.domElement.addEventListener('pointercancel', stopLooking);
