@@ -22,7 +22,7 @@
 <div id="intro"><div class="panel"><div class="eyebrow">LUPAX ORIGINAL · SHOOTER 3D</div><h1>LUPAX<br><span>WARZONE</span></h1><p>Entra a la zona de combate. Muévete, apunta y elimina enemigos controlados por IA. Juego original de LUPAX con controles táctiles para iPhone y Safari.</p><div class="chips"><span>PRIMERA PERSONA</span><span>ENEMIGOS IA</span><span>ARMAS</span><span>MÓVIL + PC</span></div><button class="start" id="play">ENTRAR AL COMBATE</button></div></div>
 <script>
 (()=>{const b=document.getElementById('play'),p=document.querySelector('.panel p');let pressed=false,failed=false;
-function showError(msg){failed=true;p.textContent='No se pudo iniciar el combate en este navegador. '+msg+' Recarga la página e inténtalo otra vez.';b.disabled=false;b.textContent='RECARGAR JUEGO';}
+function showError(msg){failed=true;document.getElementById('intro').style.display='grid';p.textContent='No se pudo iniciar el combate en este navegador. '+msg+' Recarga la página e inténtalo otra vez.';b.disabled=false;b.textContent='RECARGAR JUEGO';}
 window.addEventListener('error',e=>showError('Error: '+(e.message||'fallo del juego 3D').slice(0,120)));
 window.addEventListener('unhandledrejection',e=>showError('Error: '+String(e.reason||'fallo al cargar').slice(0,120)));
 b.addEventListener('click',()=>{if(failed){location.reload();return;}if(!pressed){pressed=true;b.textContent='INICIANDO…';setTimeout(()=>{if(getComputedStyle(document.getElementById('intro')).display!=='none'&&!failed)showError('El motor 3D no respondió.');},12000);}},true);
