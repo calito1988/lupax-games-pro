@@ -16,6 +16,14 @@
 <div id="damageFlash"></div>\n<div id="hud"><div class="brand">LUPAX <span>WARZONE</span></div><div class="stats">ELIMINACIONES<b id="kills">0</b><span id="wave">OLEADA 1</span></div><div class="cross"></div><div id="bossHud"><div id="bossTitle">⚠ JEFE ENEMIGO ⚠</div><div id="bossBar"><i id="bossHealthFill"></i></div><small id="bossHealthText">18 / 18</small></div><div id="reloadStatus">RECARGANDO…</div><div class="health">SALUD <b id="healthText">100</b><div class="bar"><i id="healthBar"></i></div></div><div class="ammo" id="ammoBox"><span id="mag">30</span> <small>/ <span id="reserve">120</span><br>AMMO</small></div></div>
 <div id="touch"><div class="hint">MUEVE · APUNTA · DISPARA</div><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="actions"><button class="act" id="aim">MIRA</button><button class="act fire" id="fire">FUEGO</button></div><button class="reload" id="reload">RECARGA</button></div>
 <div id="intro"><div class="panel"><div class="eyebrow">LUPAX ORIGINAL · SHOOTER 3D</div><h1>LUPAX<br><span>WARZONE</span></h1><p>Entra a la zona de combate. Muévete, apunta y elimina enemigos controlados por IA. Juego original de LUPAX con controles táctiles para iPhone y Safari.</p><div class="chips"><span>PRIMERA PERSONA</span><span>ENEMIGOS IA</span><span>ARMAS</span><span>MÓVIL + PC</span></div><button class="start" id="play">ENTRAR AL COMBATE</button></div></div>
+<script>
+(()=>{const b=document.getElementById('play'),p=document.querySelector('.panel p');let pressed=false,failed=false;
+function showError(msg){failed=true;p.textContent='No se pudo iniciar el combate en este navegador. '+msg+' Recarga la página e inténtalo otra vez.';b.disabled=false;b.textContent='RECARGAR JUEGO';}
+window.addEventListener('error',e=>showError('Error: '+(e.message||'fallo del juego 3D').slice(0,120)));
+window.addEventListener('unhandledrejection',e=>showError('Error: '+String(e.reason||'fallo al cargar').slice(0,120)));
+b.addEventListener('click',()=>{if(failed){location.reload();return;}if(!pressed){pressed=true;b.textContent='INICIANDO…';setTimeout(()=>{if(getComputedStyle(document.getElementById('intro')).display!=='none'&&!failed)showError('El motor 3D no respondió.');},12000);}},true);
+})();
+</script>
 <script type="module">
 const intro=document.getElementById('intro');
 const playButton=document.getElementById('play');
