@@ -9,7 +9,7 @@
 </head>
 <body>
 <div id="hud"><div class="brand">LUPAX <span>GAMES</span> PRO</div><div class="mission">OPERACIÓN 01 <b>Sobrevive en la zona de combate</b></div><div class="status">JUGADOR<strong>100% · ACTIVO</strong></div><div class="help">W A S D · MOVER &nbsp; MOUSE · APUNTAR &nbsp; CLIC · DISPARAR &nbsp; R · RECARGAR</div></div>
-<div class="battle" id="battle">RIVALES: <b id="left">8</b> &nbsp; · &nbsp; ELIMINACIONES: <b id="kills">0</b> &nbsp; · &nbsp; VIDA: <b id="health">100</b> &nbsp; · &nbsp; MUNICIÓN: <b id="ammo">30</b></div><div class="crosshair"></div><div class="mobile" id="mobile"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="lookhint">DESLIZA PARA MIRAR</div><button class="action" id="run">DISPARAR</button></div>
+<div class="battle" id="battle">RIVALES: <b id="left">8</b> &nbsp; · &nbsp; ELIMINACIONES: <b id="kills">0</b> &nbsp; · &nbsp; VIDA: <b id="health">100</b> &nbsp; · &nbsp; MUNICIÓN: <b id="ammo">30</b></div><div class="crosshair"></div><div id="hitmarker" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font:30px system-ui;z-index:4;pointer-events:none;opacity:0;text-shadow:0 0 8px #ffdf7a">✕</div><div class="mobile" id="mobile"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="lookhint">DESLIZA PARA MIRAR</div><button class="action" id="run">DISPARAR</button></div>
 <div class="overlay" id="intro"><div class="panel"><div class="eyebrow">LUPAX ORIGINAL · COMBATE TÁCTICO FPS</div><h1>LUPAX<br><span>WARZONE</span></h1><p>Combate en primera persona en una ciudad de guerra. Apunta, dispara, recarga y sobrevive contra soldados enemigos controlados por IA.</p><div class="features"><span>PRIMERA PERSONA FPS</span><span>ARMAMENTO 3D</span><span>SOLDADOS IA</span><span>MÓVIL + PC</span></div><button class="start" id="play">ENTRAR A LA CIUDAD</button><p class="small">JUEGO ORIGINAL · LUPAX GAMES PRO</p></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <div id="gameError" style="display:none;position:fixed;z-index:20;left:12px;right:12px;bottom:12px;padding:14px;border:1px solid #ff7272;border-radius:12px;background:#260d14;color:#fff;font:13px/1.45 system-ui;white-space:pre-wrap"></div>
@@ -54,6 +54,7 @@ const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.62,12),gunBlac
 gunBox(.055,.17,.15,gripMat,0,-.17,.18);gunBox(.19,.07,.12,gunBlack,0,.12,-.12);gunBox(.055,.07,.13,gunEdge,0,.18,-.12);gunBox(.07,.16,.22,gripMat,0,-.19,-.12);
 for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.095,.13,.48,10),sleeve);arm.rotation.x=-.9;arm.position.set(side*.27,-.29,-.18);weapon.add(arm);const hand=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),glove);hand.position.set(side*.19,-.18,-.34);weapon.add(hand)}
 weapon.position.set(.34,-.31,-.62);camera.add(weapon);
+const muzzleFlash=new THREE.Mesh(new THREE.SphereGeometry(.105,8,8),new THREE.MeshBasicMaterial({color:0xffd36a}));muzzleFlash.position.set(0,.02,-1.12);muzzleFlash.visible=false;weapon.add(muzzleFlash);
 
 function cube(w,h,d,mat,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const floor=cube(320,.3,320,material(0x455765),0,-.2,0);floor.receiveShadow=true;
@@ -132,7 +133,30 @@ function spawnEnemy(x,z){
 for(let i=0;i<8;i++){const a=i*Math.PI/4;spawnEnemy(Math.sin(a)*38,Math.cos(a)*38)}
 const healthEl=document.getElementById('health'),ammoEl=document.getElementById('ammo'),killsEl=document.getElementById('kills'),leftEl=document.getElementById('left');
 function refreshBattle(){healthEl.textContent=Math.max(0,Math.round(health));ammoEl.textContent=ammo;killsEl.textContent=kills;leftEl.textContent=enemies.length}
-function shoot(){if(!started||ammo<=0||performance.now()-lastShot<220)return;lastShot=performance.now();ammo--;raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const targets=[];for(const e of enemies)targets.push(...e.group.children);const hits=raycaster.intersectObjects(targets,false);if(hits.length){const enemy=enemies.find(e=>e.group===hits[0].object.parent||e.group===hits[0].object.parent?.parent);if(enemy){enemy.hp-=50;if(enemy.hp<=0){scene.remove(enemy.group);enemies.splice(enemies.indexOf(enemy),1);kills++;if(enemies.length===0){for(let i=0;i<8;i++){const a=i*Math.PI/4;spawnEnemy(Math.sin(a)*55,Math.cos(a)*55)}}}}}refreshBattle()}
+function shoot(){
+ if(!started||ammo<=0||performance.now()-lastShot<220)return;
+ lastShot=performance.now();ammo--;
+ muzzleFlash.visible=true;weapon.position.z=-.69;setTimeout(()=>{muzzleFlash.visible=false;weapon.position.z=-.62},65);
+ raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+ const hits=raycaster.intersectObjects(enemies.map(e=>e.group),true);
+ let endPoint=new THREE.Vector3();
+ if(hits.length){
+  endPoint.copy(hits[0].point);
+  let hitObject=hits[0].object;
+  while(hitObject.parent&&!enemies.some(e=>e.group===hitObject.parent))hitObject=hitObject.parent;
+  const enemy=enemies.find(e=>e.group===hitObject.parent);
+  if(enemy){
+   enemy.hp-=50;
+   const marker=document.getElementById('hitmarker');if(marker){marker.style.opacity='1';setTimeout(()=>marker.style.opacity='0',130)}
+   if(enemy.hp<=0){scene.remove(enemy.group);enemies.splice(enemies.indexOf(enemy),1);kills++;if(enemies.length===0){for(let i=0;i<8;i++){const a=i*Math.PI/4;spawnEnemy(Math.sin(a)*55,Math.cos(a)*55)}}}
+  }
+ }else{endPoint.copy(raycaster.ray.origin).addScaledVector(raycaster.ray.direction,85)}
+ const startPoint=camera.getWorldPosition(new THREE.Vector3()).add(raycaster.ray.direction.clone().multiplyScalar(.55));
+ const tracerGeometry=new THREE.BufferGeometry().setFromPoints([startPoint,endPoint]);
+ const tracer=new THREE.Line(tracerGeometry,new THREE.LineBasicMaterial({color:0xffd77a,transparent:true,opacity:.9}));scene.add(tracer);
+ setTimeout(()=>{scene.remove(tracer);tracerGeometry.dispose();tracer.material.dispose()},85);
+ refreshBattle();
+}
 function reload(){if(started){ammo=30;refreshBattle()}}
 renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0)shoot()});
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='r')reload()});
