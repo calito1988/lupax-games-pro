@@ -16,7 +16,7 @@
 import * as THREE from 'three';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8ca);scene.fog=new THREE.Fog(0x91b8ca,85,250);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd9efff,0x263246,2));const sun=new THREE.DirectionalLight(0xffe6c2,2.7);sun.position.set(-45,75,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
 const material=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 function cube(w,h,d,mat,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
@@ -25,6 +25,22 @@ const asphalt=material(0x1a2732),mark=material(0xc8d8dc),windowMat=material(0x17
 for(let n=-3;n<=3;n++){let p=n*36;cube(12,.12,300,asphalt,p,-.01,0);cube(300,.12,12,asphalt,0,-.005,p);for(let k=-9;k<=9;k++){cube(.13,.025,3,mark,p,.07,k*15);cube(3,.025,.13,mark,k*15,.07,p)}}
 const blocks=[];
 for(let gx=-3;gx<=3;gx++)for(let gz=-3;gz<=3;gz++){if(gx===0&&gz===0)continue;const cx=gx*36,cz=gz*36;for(let n=0;n<3;n++){const x=cx+(n-1)*10.5,z=cz+(n%2?9:-9),w=8+Math.random()*4,d=9+Math.random()*4,h=13+Math.random()*31;const colors=[0x33485b,0x4b5969,0x354e5c,0x596879,0x293c50];cube(w,h,d,material(colors[Math.floor(Math.random()*colors.length)],.68,.16),x,h/2,z);blocks.push({x,z,r:Math.max(w,d)*.56});cube(w+.2,.3,d+.2,material(0x142b3b),x,h+.12,z);for(let y=3;y<h-2;y+=3.5)for(let wx=-w/2+1.2;wx<w/2-1;wx+=2.4){cube(.9,1.25,.08,windowMat,x+wx,y,z+d/2+.05);cube(.9,1.25,.08,windowMat,x+wx,y,z-d/2-.05)}}}
+
+// Superficies PBR con textura procedural para dar más profundidad visual.
+function proceduralTexture(base, fleck, count=1800){const cn=document.createElement('canvas');cn.width=cn.height=512;const ctx=cn.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);for(let i=0;i<count;i++){ctx.globalAlpha=Math.random()*.18;ctx.fillStyle=fleck;const s=Math.random()*3+.4;ctx.fillRect(Math.random()*512,Math.random()*512,s,s)}ctx.globalAlpha=1;const t=new THREE.CanvasTexture(cn);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
+const asphaltTexture=proceduralTexture('#202a32','#aab9c1',2600);asphaltTexture.repeat.set(8,24);asphalt.map=asphaltTexture;asphalt.needsUpdate=true;
+const pavement=material(0x87949a);pavement.map=proceduralTexture('#87949a','#d9e0e0',1800);pavement.map.repeat.set(3,3);
+for(let n=-3;n<=3;n++){const p=n*36;cube(3,.22,300,pavement,p-7.5,.02,0);cube(3,.22,300,pavement,p+7.5,.02,0);cube(300,.22,3,pavement,0,.02,p-7.5);cube(300,.22,3,pavement,0,.02,p+7.5)}
+// Árboles, jardineras y mobiliario urbano para romper la repetición de las calles.
+const trunk=material(0x59402d),leafMats=[material(0x234b43),material(0x315c4a),material(0x3d6852)];
+function tree(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const tr=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,2.8,7),trunk);tr.position.y=1.4;tr.castShadow=true;g.add(tr);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.35-j*.13,1),leafMats[j]);crown.position.set((j-1)*.48,3.1+j*.35,0);crown.scale.set(1,1.15,1);crown.castShadow=true;g.add(crown)}}
+for(let n=-3;n<=3;n++)for(let k=-8;k<=8;k+=2){const p=n*36;tree(p-9.3,k*16+4);tree(k*16+4,p+9.3)}
+// Vehículos urbanos decorativos; serán conducibles en una próxima etapa.
+function parkedCar(x,z,color,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);const bodyMat=material(color,.32,.55),rubber=material(0x10151b,.9),chrome=material(0x9aadb8,.25,.8);cube(2.15,.62,4.2,bodyMat,0,.75,0,g);cube(1.65,.72,2.05,glass,0,1.36,-.18,g);cube(1.9,.13,1.1,bodyMat,0,1.72,-.2,g);cube(1.75,.12,.12,chrome,0,.92,2.1,g);for(const sx of [-1,1])for(const sz of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,12),rubber);wheel.rotation.z=Math.PI/2;wheel.position.set(sx*1.08,.42,sz*1.35);wheel.castShadow=true;g.add(wheel)}const lampMat=new THREE.MeshStandardMaterial({color:0xeafaff,emissive:0x9edfff,emissiveIntensity:1.1});cube(.38,.18,.08,lampMat,-.67,.85,2.12,g);cube(.38,.18,.08,lampMat,.67,.85,2.12,g)}
+for(let n=-2;n<=2;n++){parkedCar(n*36-11,15, [0x287fba,0x9b3544,0xc6cbd0,0x273b51,0x8a783d][n+2],Math.PI);parkedCar(15,n*36+11,0x374e60,-Math.PI/2)}
+// Cielo con sol y nubes suaves en el horizonte.
+const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(7,24,16),new THREE.MeshBasicMaterial({color:0xffedcf}));sunDisc.position.set(-95,78,-170);scene.add(sunDisc);
+
 cube(25,.18,25,material(0x697d89),0,.05,0);
 for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*10,z=Math.sin(a)*10;cube(.22,4.6,.22,material(0x20394b),x,2.4,z);cube(.7,.15,.7,new THREE.MeshStandardMaterial({color:0x4adfff,emissive:0x1599cf,emissiveIntensity:1.8}),x,4.8,z)}
 // Personaje explorador original, construido con geometría propia.
