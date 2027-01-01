@@ -111,6 +111,44 @@ addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domEl
 const stick=document.getElementById('stick'),nub=document.getElementById('nub');function joystick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.max(1,Math.hypot(dx,dy)),s=Math.min(1,48/l);joyX=dx/48*s;joyY=dy/48*s;nub.style.transform='translate('+dx*s+'px,'+dy*s+'px)'}
 stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);joystick(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)joystick(e)});function joyReset(){joyX=joyY=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',joyReset);stick.addEventListener('pointercancel',joyReset);
 renderer.domElement.addEventListener('pointerdown',e=>{if(innerWidth<=700&&started){dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)}});renderer.domElement.addEventListener('pointermove',e=>{if(dragging){player.yaw-=(e.clientX-lastX)*.004;player.pitch=THREE.MathUtils.clamp(player.pitch-(e.clientY-lastY)*.004,-1.2,1.2);lastX=e.clientX;lastY=e.clientY}});['pointerup','pointercancel'].forEach(ev=>renderer.domElement.addEventListener(ev,()=>dragging=false));
+ let lookPointerId = null;
+const lookSensitivity = 0.0032;
+
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (innerWidth <= 700 && started && lookPointerId === null) {
+    lookPointerId = e.pointerId;
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    renderer.domElement.setPointerCapture(e.pointerId);
+  }
+});
+
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!dragging || e.pointerId !== lookPointerId) return;
+
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+
+  player.yaw -= dx * lookSensitivity;
+  player.pitch = THREE.MathUtils.clamp(
+    player.pitch - dy * lookSensitivity,
+    -1.2,
+    1.2
+  );
+
+  lastX = e.clientX;
+  lastY = e.clientY;
+});
+
+function stopLooking(e) {
+  if (e.pointerId !== lookPointerId) return;
+  dragging = false;
+  lookPointerId = null;
+}
+
+renderer.domElement.addEventListener('pointerup', stopLooking);
+renderer.domElement.addEventListener('pointercancel', stopLooking);
 const fire=document.getElementById('fire');fire.addEventListener('pointerdown',e=>{e.preventDefault();fireHeld=true;shoot()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>fire.addEventListener(ev,()=>fireHeld=false));document.getElementById('reload').addEventListener('click',reload);document.getElementById('aim').addEventListener('click',()=>{aiming=!aiming;camera.fov=aiming?54:75;camera.updateProjectionMatrix()});
 const clock=new THREE.Clock();
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(started){if(fireHeld)shoot();let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joyY;let s=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX;const inputLength=Math.hypot(f,s);if(inputLength>1){f/=inputLength;s/=inputLength}const pace=keys.shift?8:5.5;const moveX=(Math.sin(player.yaw)*f+Math.cos(player.yaw)*s)*pace*dt;const moveZ=(Math.cos(player.yaw)*f-Math.sin(player.yaw)*s)*pace*dt;const nextX=THREE.MathUtils.clamp(player.x+moveX,-82,82);if(!collidesAt(nextX,player.z,.55))player.x=nextX;const nextZ=THREE.MathUtils.clamp(player.z+moveZ,-82,82);if(!collidesAt(player.x,nextZ,.55))player.z=nextZ;camera.position.set(player.x,player.y,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');const moving=Math.min(1,Math.hypot(f,s));const sway=started?Math.sin(clock.elapsedTime*10)*.012*moving:0;gun.position.x=.0+sway;gun.position.y=sway*.65;
