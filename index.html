@@ -27,7 +27,19 @@
 })();
 </script>
 <script type="module">
-import * as THREE from 'three';
+let THREE;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (firstError) {
+  try {
+    THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+  } catch (secondError) {
+    const box = document.getElementById('gameError');
+    box.style.display = 'block';
+    box.textContent = 'LUPAX GAMES PRO — NO SE PUDO CARGAR EL MOTOR 3D\\nNo se pudo descargar Three.js desde los servidores disponibles. Comprueba la conexión y vuelve a intentarlo.';
+    throw secondError;
+  }
+}
 window.__lupaxBooted=true;const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8ca);scene.fog=new THREE.Fog(0x91b8ca,85,250);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
