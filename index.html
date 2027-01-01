@@ -67,6 +67,6 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
 for(const t of traffic){t.g.position[t.axis===0?'z':'x']+=t.dir*t.speed*dt;if(Math.abs(t.g.position[t.axis===0?'z':'x'])>215)t.g.position[t.axis===0?'z':'x']=-215*t.dir}
 for(const p of people){p.g.position.x+=Math.sin(p.phase)*.7*dt;p.g.position.z+=p.dir*.8*dt;if(Math.abs(p.g.position.z-p.origin.z)>7)p.dir*=-1;p.g.rotation.y=p.dir>0?0:Math.PI}
 const actor=mode==='car'?car:player;const behind=new T.Vector3(Math.sin(actor.rotation.y)*-10,mode==='car'?5.5:4.5,Math.cos(actor.rotation.y)*-10);follow.set(actor.position.x+behind.x,actor.position.y+behind.y,actor.position.z+behind.z);camera.position.lerp(follow,.09);look.set(actor.position.x,actor.position.y+1.2,actor.position.z);camera.lookAt(look);ring.rotation.z+=dt*.7;renderer.render(scene,camera)}
-const behind=new T.Vector3(Math.sin(yaw)*-10,5.5,Math.cos(yaw)*-10);follow.set(car.position.x+behind.x,car.position.y+behind.y,car.position.z+behind.z);camera.position.lerp(follow,.09);look.set(car.position.x,car.position.y+1.2,car.position.z);camera.lookAt(look);ring.rotation.z+=dt*.7;renderer.render(scene,camera)}
+
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
 </script></body></html>
