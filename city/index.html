@@ -1,90 +1,23 @@
-<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#07101d"><title>NEON DISTRICT — LUPAX CITY PRO</title>
-<style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101923;color:white;font-family:system-ui}canvas{display:block;width:100%;height:100%;touch-action:none}
-#hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;top:14px;left:15px;font-weight:950;letter-spacing:2px}.brand span{color:#55dfff}.mission{position:absolute;top:48px;left:15px;padding:9px 12px;border-radius:10px;background:#081522dd;border:1px solid #58dfff55;font-size:10px}.mission b{display:block;font-size:12px;margin-top:3px}.stats{position:absolute;right:15px;top:14px;text-align:right;font-size:9px;color:#bcd0df}.stats strong{display:block;color:#63e4ff;font-size:21px}.bottom{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#071522cc;padding:9px 14px;border-radius:30px;font-size:10px;white-space:nowrap}
-#intro{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:linear-gradient(130deg,#050a13ed,#081b2be8);z-index:5}.panel{width:min(500px,100%);padding:26px;border-radius:22px;border:1px solid #55dfff66;background:#101d2cf5;box-shadow:0 24px 90px #000b}.eyebrow{color:#5cddff;font-size:10px;font-weight:850;letter-spacing:3px}.panel h1{font-size:clamp(44px,10vw,66px);line-height:.9;letter-spacing:-3px;margin:14px 0}.panel h1 span{color:#54dcff}.panel p{color:#b6c8d7;line-height:1.5;font-size:14px}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0}.chips span{font-size:9px;border:1px solid #58dfff44;border-radius:30px;padding:8px;color:#c9f4ff}.start{width:100%;border:0;border-radius:12px;padding:16px;background:linear-gradient(90deg,#1dbce9,#7774ff);color:#04101a;font-weight:950;letter-spacing:1px}
-#controls{display:none;position:fixed;inset:0;z-index:4;pointer-events:none}.stick{position:absolute;left:18px;bottom:20px;width:116px;height:116px;border:1px solid #b6eaff66;border-radius:50%;background:#06182a99;pointer-events:auto;touch-action:none}.nub{position:absolute;left:35px;top:35px;width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#7cecff,#347bff)}.pedals{position:absolute;right:15px;bottom:20px;display:flex;gap:9px;align-items:end;pointer-events:auto}.pedal{width:65px;height:65px;border-radius:50%;border:1px solid #b6eaff88;background:#123b58e8;color:white;font-weight:900;font-size:10px;touch-action:none}.gas{width:78px;height:78px;background:#1769ad}.switch{position:absolute;right:20px;bottom:115px;width:74px;height:46px;border-radius:12px;border:1px solid #b6eaff88;background:#132e48;color:white;font-weight:900;pointer-events:auto}
-@media(max-width:700px){#controls{display:block}.bottom{display:none}.brand{font-size:13px}}
-</style></head><body>
-<div id="hud"><div class="brand">LUPAX <span>GAMES PRO</span></div><div class="mission">MISIÓN 01 <b id="missionText">Llega al punto azul</b></div><div class="stats">VELOCIDAD<strong><span id="speed">0</span> KM/H</strong><span id="progress">PUNTO 1 / 5</span></div><div class="bottom">WASD / FLECHAS · CONDUCIR · E · BAJAR/SUBIR</div></div>
-<div id="controls"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="pedals"><button class="pedal" id="brake">FRENO</button><button class="pedal gas" id="gas">GAS</button></div><button class="switch" id="switchMode">BAJAR</button></div>
-<div id="intro"><div class="panel"><div class="eyebrow">NEON DISTRICT · LUPAX ORIGINAL · MUNDO ABIERTO 3D</div><h1>LUPAX<br><span>CITY PRO</span></h1><p>Explora la ciudad, conduce por sus calles, camina y completa misiones.</p><div class="chips"><span>CIUDAD 3D</span><span>PEATONES</span><span>TRÁFICO</span><span>CARRO CONDUCIBLE</span></div><button class="start" id="play">ENTRAR A LA CIUDAD</button></div></div>
-<script>
-document.getElementById('play').addEventListener('click',()=>{document.getElementById('intro').style.display='none';document.getElementById('missionText').textContent='Cargando la ciudad…';});
-</script>
-<script type="module">
-let THREE;
-try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')}
-catch(firstError){try{THREE=await import('https://unpkg.com/three@0.160.0/build/three.module.js')}catch(secondError){document.getElementById('intro').style.display='grid';document.querySelector('.panel p').textContent='No se pudo cargar el motor 3D. Revisa la conexión y vuelve a intentarlo.';document.getElementById('play').textContent='INTENTAR DE NUEVO';throw secondError}}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x829aaa);scene.fog=new THREE.Fog(0x829aaa,115,360);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe5f5ff,0x35434a,2));const sun=new THREE.DirectionalLight(0xffedcf,2.6);sun.position.set(-70,100,60);scene.add(sun);
-const material=(color,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness:.75,metalness});
-function cube(parent,w,h,d,mat,x,y,z){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
-cube(scene,500,.4,500,material(0x65766b),0,-.35,0);
-const asphalt=material(0x252d34),concrete=material(0x969f9f),windows=material(0x173d51,.4);
-for(let n=-4;n<=4;n++){const p=n*40;cube(scene,13,.12,500,asphalt,p,-.08,0);cube(scene,500,.12,13,asphalt,0,-.08,p);cube(scene,3,.18,500,concrete,p-8,-.02,0);cube(scene,3,.18,500,concrete,p+8,-.02,0);cube(scene,500,.18,3,concrete,0,-.02,p-8);cube(scene,500,.18,3,concrete,0,-.02,p+8)}
-const buildingColors=[0x526779,0x394e60,0x6a7277,0x8b7967,0x354b55,0x59636e];
-for(let gx=-4;gx<=4;gx++)for(let gz=-4;gz<=4;gz++){if(gx===0&&gz===0)continue;for(let j=0;j<3;j++){const x=gx*40+(j-1)*11,z=gz*40+(j%2?10:-10),w=8+Math.random()*4,d=8+Math.random()*5,h=16+Math.random()*42;cube(scene,w,h,d,material(buildingColors[Math.floor(Math.random()*buildingColors.length)]),x,h/2,z);for(let y=3;y<h-2;y+=5)for(let wx=-w/2+1.5;wx<w/2-1;wx+=3)cube(scene,1,1.5,.06,windows,x+wx,y,z+d/2+.04)}}
-const dark=material(0x111820),rubber=material(0x101318),glass=material(0x183c50,.4);
-const car=new THREE.Group();scene.add(car);car.position.set(0,0,7);cube(car,2.3,.7,4.5,material(0x176da5,.55),0,.8,0);cube(car,1.8,.8,2.2,glass,0,1.5,-.25);const wheels=[];
-for(const x of [-1.15,1.15])for(const z of [-1.45,1.45]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.28,16),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.43,z);car.add(w);wheels.push(w)}
-const skinTones=[0x8d5b43,0xb77c5b,0xd2a07c,0x684332,0xe0b894].map(c=>material(c));
-const shirtColors=[0x263f58,0x6d3439,0x394d3c,0x8a714e,0x3e4268,0x454b50].map(c=>material(c));
-const pantsColors=[0x202a35,0x343b43,0x4c4b45,0x263b4c].map(c=>material(c));
-const shoeMat=material(0x171a1d),hairMats=[0x171311,0x39271d,0x5b4635,0x24282d].map(c=>material(c));
-function makeHuman(seed=0){
- const g=new THREE.Group(),skin=skinTones[seed%skinTones.length],shirt=shirtColors[seed%shirtColors.length],pants=pantsColors[seed%pantsColors.length],hair=hairMats[seed%hairMats.length];
- const sphere=(r,x,y,z,mat,scale=[1,1,1])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat);m.position.set(x,y,z);m.scale.set(...scale);m.castShadow=true;g.add(m);return m};
- const segment=(a,b,r1,r2,mat)=>{const d=new THREE.Vector3(...b).sub(new THREE.Vector3(...a));const m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),10),mat);m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;g.add(m);return m};
- // Human proportions: shoulders, waist, neck and a shaped head instead of a toy capsule.
- const torso=sphere(.39,0,1.22,0,shirt,[.82,1.25,.48]);sphere(.22,0,1.02,0,shirt,[1.05,.55,.72]);
- segment([0,1.48,0],[0,1.69,0],.105,.095,skin);
- sphere(.235,0,1.91,0,skin,[.82,1.12,.82]);
- sphere(.19,0,2.055,-.015,hair,[1.03,.55,1.02]);sphere(.11,0,2.13,.13,hair,[1.1,.45,.7]);
- sphere(.045,-.19,1.9,0,skin,[.65,1.2,.7]);sphere(.045,.19,1.9,0,skin,[.65,1.2,.7]);
- // Face points forward along +Z.
- sphere(.025,-.075,1.94,.188,dark);sphere(.025,.075,1.94,.188,dark);
- sphere(.026,0,1.865,.205,skin,[.7,1,.7]);
- const limbs=[];
- for(const side of [-1,1]){
-  const shoulder=[side*.31,1.48,0],elbow=[side*.43,1.03,.015],hand=[side*.44,.72,.06];
-  const upper=segment(shoulder,elbow,.105,.085,shirt),lower=segment(elbow,hand,.075,.055,skin);
-  sphere(.065,hand[0],hand[1],hand[2],skin,[.8,1.15,.7]);
-  const hip=[side*.15,.89,0],knee=[side*.16,.48,0],ankle=[side*.16,.12,.015];
-  const thigh=segment(hip,knee,.13,.095,pants),shin=segment(knee,ankle,.085,.06,pants);
-  const foot=sphere(.105,side*.16,.07,.09,shoeMat,[.8,.55,1.6]);
-  limbs.push({side,upper,lower,thigh,shin,foot});
- }
- return {g,limbs};
-}
-const people=[];
-for(let i=0;i<36;i++){const human=makeHuman(i),g=human.g,lane=i%2?9.5:-9.5,pos=i*19%400-200;g.position.set(i%2?lane:pos,0,i%2?pos:lane);scene.add(g);people.push({g,limbs:human.limbs,base:g.position.z,dir:i%2?1:-1,phase:i})}
-const traffic=[];
-for(let i=0;i<8;i++){const g=new THREE.Group();scene.add(g);cube(g,1.9,.7,3.8,material([0xb64b43,0xd6d5cc,0x2f6e83,0x8a9b49][i%4]),0,.75,0);cube(g,1.4,.65,1.8,glass,0,1.35,0);g.position.set(i%2?9.5:-9.5,0,i*48-180);traffic.push({g,dir:i%2?1:-1,speed:6+i%4,lane:i%2?1:0})}
-const playerHuman=makeHuman(0);const player=playerHuman.g;player.visible=false;scene.add(player);
-const targets=[new THREE.Vector3(0,0,70),new THREE.Vector3(75,0,75),new THREE.Vector3(75,0,-40),new THREE.Vector3(-75,0,-75),new THREE.Vector3(0,0,7)];let targetIndex=0;
-const marker=new THREE.Mesh(new THREE.TorusGeometry(3.5,.3,10,32),new THREE.MeshBasicMaterial({color:0x39dcff}));marker.rotation.x=Math.PI/2;scene.add(marker);marker.position.copy(targets[0]);marker.position.y=1;
-let mode='car',started=false,speed=0,yaw=0,gas=0,brake=0,joyX=0,joyY=0;const keys={};const clock=new THREE.Clock();
-function setMessage(text){document.getElementById('missionText').textContent=text}
-function toggleMode(){if(mode==='car'){mode='walk';player.position.set(car.position.x+2,0,car.position.z);player.rotation.y=yaw;player.visible=true;car.visible=false;speed=0;document.getElementById('switchMode').textContent='SUBIR';setMessage('Explora a pie o vuelve al carro')}else{if(player.position.distanceTo(car.position)>9){setMessage('Acércate al carro para subir');return}mode='car';player.visible=false;car.visible=true;document.getElementById('switchMode').textContent='BAJAR';setMessage('Conduce hasta el punto azul')}}
-document.getElementById('switchMode').addEventListener('click',toggleMode);addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e'&&started)toggleMode()});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
-document.getElementById('play').addEventListener('click',()=>{started=true;document.getElementById('intro').style.display='none'});
-function hold(id,fn){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);fn(1)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>fn(0)))}
-hold('gas',v=>gas=v);hold('brake',v=>brake=v);
-const stick=document.getElementById('stick'),nub=document.getElementById('nub');
-function joy(e){const r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,len=Math.max(1,Math.hypot(dx,dy)),scale=Math.min(1,45/len);joyX=dx/45*scale;joyY=dy/45*scale;nub.style.transform='translate('+dx*scale+'px,'+dy*scale+'px)'}
-stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);joy(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)joy(e)});function resetJoy(){joyX=0;joyY=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',resetJoy);stick.addEventListener('pointercancel',resetJoy);
-const follow=new THREE.Vector3(),look=new THREE.Vector3();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
-if(started){const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+gas+Math.max(0,-joyY);const turn=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyX;
-if(mode==='car'){const desired=forward>0?23:forward<0?-8:0;speed=THREE.MathUtils.damp(speed,desired,1.8,dt);if(brake||keys[' '])speed=THREE.MathUtils.damp(speed,0,5,dt);yaw-=turn*dt*(.8+Math.min(Math.abs(speed)/22,1))*(speed<0?-1:1);car.rotation.y=yaw;car.position.x+=Math.sin(yaw)*speed*dt;car.position.z+=Math.cos(yaw)*speed*dt;wheels.forEach(w=>w.rotation.x+=speed*dt*1.5);document.getElementById('speed').textContent=Math.round(Math.abs(speed)*4)}else{speed=forward*6;player.rotation.y-=turn*dt*2;player.position.x+=Math.sin(player.rotation.y)*speed*dt;player.position.z+=Math.cos(player.rotation.y)*speed*dt;document.getElementById('speed').textContent='A PIE'}
-const actor=mode==='car'?car:player;if(mode==='car'&&actor.position.distanceTo(targets[targetIndex])<6){targetIndex=(targetIndex+1)%targets.length;marker.position.copy(targets[targetIndex]);marker.position.y=1;document.getElementById('progress').textContent='PUNTO '+(targetIndex+1)+' / 5';setMessage('¡Punto completado! Sigue al siguiente')}}
-for(const p of people){p.g.position.z+=p.dir*.55*dt;if(Math.abs(p.g.position.z-p.base)>6)p.dir*=-1;p.g.rotation.y=p.dir>0?0:Math.PI;const swing=Math.sin(clock.elapsedTime*4+p.phase)*.34;for(const l of p.limbs){l.thigh.rotation.x=swing*l.side;l.shin.rotation.x=Math.max(0,-swing*l.side)*.7;l.upper.rotation.z=l.side*(.08+swing*.45);l.lower.rotation.z=l.side*.04}}
-if(mode==='walk'){const swing=Math.sin(clock.elapsedTime*7)*.32;for(const l of playerHuman.limbs){l.thigh.rotation.x=swing;l.shin.rotation.x=Math.max(0,-swing)*.7;l.upper.rotation.z=l.side*(.08-swing*.4)}}
-for(const t of traffic){const axis=t.lane===0?'z':'x';t.g.position[axis]+=t.dir*t.speed*dt;if(Math.abs(t.g.position[axis])>210)t.g.position[axis]=-210*t.dir}
-const actor=mode==='car'?car:player;const angle=actor.rotation.y;follow.set(actor.position.x-Math.sin(angle)*10,actor.position.y+5,actor.position.z-Math.cos(angle)*10);camera.position.lerp(follow,.1);look.set(actor.position.x,actor.position.y+1.2,actor.position.z);camera.lookAt(look);marker.rotation.z+=dt*.7;renderer.render(scene,camera)}
-animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
-</script></body></html>
+document.querySelectorAll('[data-key]').forEach(button => {
+  const key = button.dataset.key;
+
+  button.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+
+    if (key === 'jump') {
+      jumpQueued = true;
+    } else {
+      keys[key] = true;
+    }
+  });
+
+  function release(event) {
+    event.preventDefault();
+    if (key !== 'jump') keys[key] = false;
+  }
+
+  button.addEventListener('pointerup', release);
+  button.addEventListener('pointercancel', release);
+  button.addEventListener('lostpointercapture', release);
+});
