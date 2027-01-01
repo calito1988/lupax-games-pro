@@ -15,7 +15,7 @@ ALupaxCityCharacter::ALupaxCityCharacter()
 
     GetCharacterMovement()->bOrientRotationToMovement = true;
     GetCharacterMovement()->RotationRate = FRotator(0.f, 540.f, 0.f);
-    GetCharacterMovement()->MaxWalkSpeed = 420.f;
+    GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
     GetCharacterMovement()->JumpZVelocity = 520.f;
     GetCharacterMovement()->AirControl = 0.25f;
 
@@ -39,6 +39,8 @@ void ALupaxCityCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInput
     PlayerInputComponent->BindAxis(TEXT("LookUp"), this, &ALupaxCityCharacter::LookUp);
     PlayerInputComponent->BindAction(TEXT("Jump"), IE_Pressed, this, &ALupaxCityCharacter::JumpPressed);
     PlayerInputComponent->BindAction(TEXT("Jump"), IE_Released, this, &ALupaxCityCharacter::JumpReleased);
+    PlayerInputComponent->BindAction(TEXT("Sprint"), IE_Pressed, this, &ALupaxCityCharacter::StartSprint);
+    PlayerInputComponent->BindAction(TEXT("Sprint"), IE_Released, this, &ALupaxCityCharacter::StopSprint);
 }
 
 void ALupaxCityCharacter::MoveForward(float Value)
@@ -75,4 +77,14 @@ void ALupaxCityCharacter::JumpPressed()
 void ALupaxCityCharacter::JumpReleased()
 {
     StopJumping();
+}
+
+void ALupaxCityCharacter::StartSprint()
+{
+    GetCharacterMovement()->MaxWalkSpeed = SprintSpeed;
+}
+
+void ALupaxCityCharacter::StopSprint()
+{
+    GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
 }
