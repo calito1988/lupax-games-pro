@@ -18,8 +18,14 @@
 <div id="intro"><div class="panel"><div class="eyebrow">LUPAX ORIGINAL · SHOOTER 3D</div><h1>LUPAX<br><span>WARZONE</span></h1><p>Entra a la zona de combate. Muévete, apunta y elimina enemigos controlados por IA. Juego original de LUPAX con controles táctiles para iPhone y Safari.</p><div class="chips"><span>PRIMERA PERSONA</span><span>ENEMIGOS IA</span><span>ARMAS</span><span>MÓVIL + PC</span></div><button class="start" id="play">ENTRAR AL COMBATE</button></div></div>
 <script type="module">
 const intro=document.getElementById('intro');
+const playButton=document.getElementById('play');
+let gameReady=false,queuedStart=false;
+playButton.addEventListener('click',()=>{if(!gameReady){queuedStart=true;playButton.textContent='CARGANDO COMBATE…';playButton.disabled=true;return;}start();});
 let THREE;
-try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')}catch(e){document.querySelector('.panel p').textContent='No se pudo cargar el motor 3D. Comprueba tu conexión e inténtalo otra vez.';throw e}
+try{
+ try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')}
+ catch(firstError){THREE=await import('https://unpkg.com/three@0.160.0/build/three.module.js')}
+}catch(e){document.querySelector('.panel p').textContent='No se pudo cargar el motor 3D. Comprueba tu conexión e inténtalo otra vez.';playButton.disabled=false;playButton.textContent='REINTENTAR';throw e}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa9a9);scene.fog=new THREE.Fog(0x9aa9a9,55,175);
 const sky=new THREE.Mesh(new THREE.SphereGeometry(210,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{topColor:{value:new THREE.Color(0x244b70)},horizonColor:{value:new THREE.Color(0xd5b995)},bottomColor:{value:new THREE.Color(0x879b9d)}},vertexShader:"varying vec3 vWorldPosition;void main(){vec4 p=modelMatrix*vec4(position,1.0);vWorldPosition=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}",fragmentShader:"uniform vec3 topColor;uniform vec3 horizonColor;uniform vec3 bottomColor;varying vec3 vWorldPosition;void main(){float h=normalize(vWorldPosition).y;vec3 col=mix(bottomColor,horizonColor,smoothstep(-0.12,0.12,h));col=mix(col,topColor,smoothstep(0.08,0.72,h));gl_FragColor=vec4(col,1.0);}"}));scene.add(sky);
 const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,250);camera.rotation.order='YXZ';
@@ -82,7 +88,7 @@ function start(){
  }
  started=true;intro.style.display='none';if(innerWidth>700)renderer.domElement.requestPointerLock?.()
 }
-document.getElementById('play').addEventListener('click',start);
+gameReady=true;playButton.disabled=false;playButton.textContent='ENTRAR AL COMBATE';if(queuedStart)start();
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='r')reload()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 renderer.domElement.addEventListener('click',()=>{if(started&&innerWidth>700&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock()});
 addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*.002;player.pitch-=e.movementY*.002;player.pitch=THREE.MathUtils.clamp(player.pitch,-1.25,1.25)}});
