@@ -79,12 +79,10 @@ const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(7,24,16),new THREE.MeshBas
 
 cube(25,.18,25,material(0x697d89),0,.05,0);
 for(let i=0;i<12;i++){const a=i*Math.PI/6,x=Math.cos(a)*10,z=Math.sin(a)*10;cube(.22,4.6,.22,material(0x20394b),x,2.4,z);cube(.7,.15,.7,new THREE.MeshStandardMaterial({color:0x4adfff,emissive:0x1599cf,emissiveIntensity:1.8}),x,4.8,z)}
-// Personaje explorador original, construido con geometría propia.
-const player=new THREE.Group();scene.add(player);const suit=material(0x17283d,.45,.3),cyan=material(0x36c8ee,.32,.45),skin=material(0xc99570),black=material(0x091522);
-function limb(parent,w,h,d,m,x,y,z){return cube(w,h,d,m,x,y,z,parent)}
-limb(player,.82,1.02,.48,suit,0,1.34,0);limb(player,.88,.25,.52,cyan,0,1.7,0);limb(player,.56,.6,.56,skin,0,2.2,0);limb(player,.61,.2,.61,black,0,2.52,0);limb(player,.18,.12,.08,cyan,0,2.22,.31);
-const legs=[];for(const s of [-1,1]){const leg=new THREE.Group();leg.position.set(s*.23,.98,0);player.add(leg);limb(leg,.29,.68,.32,suit,0,-.34,0);limb(leg,.34,.17,.5,black,0,-.7,.06);legs.push(leg);const arm=new THREE.Group();arm.position.set(s*.53,1.7,0);player.add(arm);limb(arm,.23,.68,.25,suit,0,-.31,0);limb(arm,.25,.17,.27,cyan,0,-.58,0)}
-player.position.set(0,0,5);player.visible=false;
+// Controlador invisible: el jugador se ve únicamente desde la cámara FPS.
+const player=new THREE.Group();scene.add(player);player.position.set(0,0,5);
+const legs=[];
+scene.add(camera);
 let yaw=0,started=false,running=false,drag=false,lastX=0,lastY=0,joyX=0,joyY=0;const keys={};const clock=new THREE.Clock();const intro=document.getElementById('intro');
 document.getElementById('play').addEventListener('click',()=>{started=true;intro.style.display='none';if(innerWidth>700)renderer.domElement.requestPointerLock?.()});
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Shift')running=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')running=false});
@@ -100,7 +98,37 @@ document.getElementById('run').addEventListener('pointerdown',()=>running=true);
 // Sistema de combate original: rivales controlados por IA, disparos, munición y salud.
 const enemies=[],raycaster=new THREE.Raycaster();let ammo=30,health=100,kills=0,lastShot=0,lastHit=0;
 const enemyBody=material(0x26384c,.55,.25),enemyArmor=material(0x9a3548,.4,.3),enemyGlow=new THREE.MeshStandardMaterial({color:0xff526d,emissive:0x8b1029,emissiveIntensity:.8});
-function spawnEnemy(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const torso=cube(.68,.92,.4,enemyBody,0,1.28,0,g);cube(.22,.48,.34,enemyArmor,0,1.3,.23,g);cube(.43,.43,.43,material(0x8c9aa1,.8),0,2.02,0,g);const helmet=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12,0,Math.PI*2,0,Math.PI*.62),material(0x263b32,.55,.2));helmet.position.set(0,2.22,0);helmet.scale.set(1,1,.95);g.add(helmet);cube(.48,.09,.48,gunBlack,0,2.12,0,g);cube(.5,.13,.12,enemyGlow,0,2.05,.25,g);cube(.25,.62,.32,enemyBody,0,1.25,-.3,g);for(const side of [-1,1]){cube(.2,.7,.22,enemyBody,side*.46,1.35,0,g);cube(.23,.72,.24,enemyBody,side*.2,.42,0,g);cube(.19,.2,.23,enemyArmor,side*.48,1.62,0,g)}const rifle=cube(.11,.12,.86,gunBlack,.34,1.18,.26,g);rifle.rotation.x=.12;enemies.push({group:g,hp:100,body:torso});}
+function spawnEnemy(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const cloth=material(0x354638,.92),darkCloth=material(0x202c25,.9),vest=material(0x4b5545,.88),plate=material(0x18252a,.48,.18),helmetMat=material(0x263a30,.62),skinMat=material(0x987b62,.95),bootMat=material(0x171d1b,.95),lens=material(0x111c20,.25,.35),strap=material(0x151d19,.85);
+ function part(geo,mat,x,y,z,sx=1,sy=1,sz=1,rz=0){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.z=rz;o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
+ // torso and tactical plate carrier
+ part(new THREE.CapsuleGeometry(.31,.62,5,10),cloth,0,1.28,0,1,.92,.72);
+ part(new THREE.BoxGeometry(.53,.58,.2),vest,0,1.35,.19);
+ part(new THREE.BoxGeometry(.39,.34,.08),plate,0,1.43,.31);
+ for(const s of [-1,1]){
+  part(new THREE.BoxGeometry(.16,.24,.09),darkCloth,s*.18,1.12,.3);
+  part(new THREE.BoxGeometry(.13,.22,.1),vest,s*.18,1.58,.29);
+  // articulated arms and gloves
+  part(new THREE.CapsuleGeometry(.105,.43,4,8),cloth,s*.43,1.35,0,1,1,1,-s*.13);
+  part(new THREE.SphereGeometry(.12,10,8),darkCloth,s*.48,1.04,.13);
+  // legs and boots
+  part(new THREE.CapsuleGeometry(.13,.52,4,8),darkCloth,s*.17,.53,0,1,1,1,-s*.025);
+  part(new THREE.BoxGeometry(.2,.16,.36),bootMat,s*.17,.12,.08);
+  part(new THREE.BoxGeometry(.16,.2,.13),vest,s*.17,.66,.14);
+ }
+ // neck, face, helmet, goggles and headset
+ part(new THREE.CylinderGeometry(.09,.1,.16,10),skinMat,0,1.82,0);
+ part(new THREE.SphereGeometry(.205,14,12),skinMat,0,2.04,.015,1,.98,.9);
+ part(new THREE.SphereGeometry(.235,14,10,0,Math.PI*2,0,Math.PI*.58),helmetMat,0,2.16,0,1.08,.9,1);
+ part(new THREE.BoxGeometry(.29,.075,.045),lens,0,2.055,.19);
+ part(new THREE.BoxGeometry(.08,.1,.09),darkCloth,-.21,2.03,0);
+ // radio pack and original compact rifle
+ part(new THREE.BoxGeometry(.42,.57,.19),darkCloth,0,1.32,-.25);
+ part(new THREE.BoxGeometry(.11,.14,.72),gunBlack,.31,1.28,.3,1,1,1,-.08);
+ part(new THREE.CylinderGeometry(.025,.025,.42,8),gunMetal,.31,1.3,.72,1,1,1,Math.PI/2);
+ enemies.push({group:g,hp:100});
+}
 for(let i=0;i<8;i++){const a=i*Math.PI/4;spawnEnemy(Math.sin(a)*38,Math.cos(a)*38)}
 const healthEl=document.getElementById('health'),ammoEl=document.getElementById('ammo'),killsEl=document.getElementById('kills'),leftEl=document.getElementById('left');
 function refreshBattle(){healthEl.textContent=Math.max(0,Math.round(health));ammoEl.textContent=ammo;killsEl.textContent=kills;leftEl.textContent=enemies.length}
