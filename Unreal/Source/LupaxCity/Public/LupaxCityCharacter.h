@@ -24,6 +24,8 @@ protected:
     void LookUp(float Value);
     void JumpPressed();
     void JumpReleased();
+    void StartSprint();
+    void StopSprint();
 
 private:
     UPROPERTY(VisibleAnywhere, Category = "Camera")
@@ -31,4 +33,10 @@ private:
 
     UPROPERTY(VisibleAnywhere, Category = "Camera")
     TObjectPtr<UCameraComponent> FollowCamera;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Movement", meta = (ClampMin = "100.0"))
+    float WalkSpeed = 420.f;
+
+    UPROPERTY(EditDefaultsOnly, Category = "Movement", meta = (ClampMin = "100.0"))
+    float SprintSpeed = 680.f;
 };
