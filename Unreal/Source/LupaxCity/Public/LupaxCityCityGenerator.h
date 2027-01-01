@@ -5,6 +5,7 @@
 #include "LupaxCityCityGenerator.generated.h"
 
 class UStaticMesh;
+class USceneComponent;
 class UStaticMeshComponent;
 
 UCLASS()
