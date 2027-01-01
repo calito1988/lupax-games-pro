@@ -27,9 +27,9 @@ const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
 box(180,1,180,mat(0x65715e),0,-.6,0);
 const road=mat(0x343a3b),sand=mat(0x958b70),wall=mat(0x686d68),dark=mat(0x20272a),glass=mat(0x29424a,.3);
+const curb=mat(0x858b83),sidewalk=mat(0x777c73),stripe=mat(0xe6d9a8),lampMetal=mat(0x202b31,.48),lampGlow=new THREE.MeshStandardMaterial({color:0xffd58a,emissive:0xffa52b,emissiveIntensity:2});
 function surfaceTexture(base,grain,seed){const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,256,256);let n=seed;for(let i=0;i<4200;i++){n=(n*1664525+1013904223)>>>0;const x=n%256;n=(n*1664525+1013904223)>>>0;const y=n%256;n=(n*1664525+1013904223)>>>0;const a=.025+(n%100)/1800;ctx.fillStyle='rgba('+grain+','+a+')';const size=1+n%3;ctx.fillRect(x,y,size,size)}const tex=new THREE.CanvasTexture(canvas);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(4,8);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;return tex}const asphaltTex=surfaceTexture('#343a3b','220,224,210',17),concreteTex=surfaceTexture('#777c73','225,220,200',31);road.map=asphaltTex;road.roughness=.98;sidewalk.map=concreteTex;sidewalk.roughness=.96;
 box(18,.08,180,road,0,-.06,0);
-const curb=mat(0x858b83),sidewalk=mat(0x777c73),stripe=mat(0xe6d9a8),lampMetal=mat(0x202b31,.48),lampGlow=new THREE.MeshStandardMaterial({color:0xffd58a,emissive:0xffa52b,emissiveIntensity:2});
 for(const side of [-1,1]){box(4,.18,180,sidewalk,side*11,-.02,0);box(.35,.28,180,curb,side*9.05,.02,0);box(.12,.1,180,stripe,side*8.65,.025,0)}
 for(let z=-80;z<90;z+=12)box(.18,.09,5,stripe,0,.01,z);
 const crackMat=mat(0x252a2b),roadMark=mat(0x9a9a83);
