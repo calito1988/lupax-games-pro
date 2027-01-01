@@ -1,6 +1,7 @@
 #include "LupaxCityGameMode.h"
 #include "LupaxCityCharacter.h"
 #include "LupaxCityCityGenerator.h"
+#include "LupaxCityVehiclePawn.h"
 #include "Engine/World.h"
 
 ALupaxCityGameMode::ALupaxCityGameMode()
@@ -17,6 +18,12 @@ void ALupaxCityGameMode::BeginPlay()
         World->SpawnActor<ALupaxCityCityGenerator>(
             ALupaxCityCityGenerator::StaticClass(),
             FVector::ZeroVector,
+            FRotator::ZeroRotator
+        );
+
+        World->SpawnActor<ALupaxCityVehiclePawn>(
+            ALupaxCityVehiclePawn::StaticClass(),
+            FVector(0.f, 650.f, 100.f),
             FRotator::ZeroRotator
         );
     }
