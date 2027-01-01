@@ -12,9 +12,23 @@
 <div class="mobile" id="mobile"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="lookhint">DESLIZA PARA MIRAR</div><button class="action" id="run">CORRER</button></div>
 <div class="overlay" id="intro"><div class="panel"><div class="eyebrow">LUPAX ORIGINAL · PROTOTIPO 3D</div><h1>NEON<br><span>DISTRICT</span></h1><p>Explora una ciudad futurista en tercera persona. Esta primera versión establece el mundo 3D, el personaje y los controles. Después añadiremos vehículos, misiones, enemigos y nuevas zonas.</p><div class="features"><span>MUNDO 3D</span><span>TERCERA PERSONA</span><span>CIUDAD ABIERTA</span><span>MÓVIL + PC</span></div><button class="start" id="play">ENTRAR A LA CIUDAD</button><p class="small">DESARROLLO ORIGINAL · LUPAX GAMES PRO</p></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<div id="gameError" style="display:none;position:fixed;z-index:20;left:12px;right:12px;bottom:12px;padding:14px;border:1px solid #ff7272;border-radius:12px;background:#260d14;color:#fff;font:13px/1.45 system-ui;white-space:pre-wrap"></div>
+<script>
+(function(){
+ const box=document.getElementById('gameError');
+ function show(msg){box.style.display='block';box.textContent='LUPAX GAMES PRO — NO SE PUDO INICIAR\n'+msg+'\nRevisa la conexión a internet y vuelve a cargar la página.';}
+ window.addEventListener('error',function(e){show(e.message||'Error al cargar el juego.');});
+ window.addEventListener('unhandledrejection',function(e){show(e.reason&&e.reason.message?e.reason.message:String(e.reason));});
+ document.getElementById('play').addEventListener('click',function(){
+   document.getElementById('intro').style.display='none';
+   setTimeout(function(){if(!window.__lupaxBooted)show('El motor 3D no terminó de cargar. Puede estar bloqueado WebGL o la descarga de Three.js.');},1800);
+ });
+ setTimeout(function(){if(!window.__lupaxBooted)show('El motor 3D no respondió al iniciar.');},12000);
+})();
+</script>
 <script type="module">
 import * as THREE from 'three';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8ca);scene.fog=new THREE.Fog(0x91b8ca,85,250);
+window.__lupaxBooted=true;const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b8ca);scene.fog=new THREE.Fog(0x91b8ca,85,250);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd9efff,0x263246,2));const sun=new THREE.DirectionalLight(0xffe6c2,2.7);sun.position.set(-45,75,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
