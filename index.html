@@ -8,9 +8,9 @@
 </style>
 </head>
 <body>
-<div id="hud"><div class="brand">LUPAX <span>GAMES</span> PRO</div><div class="mission">OPERACIÓN 01 <b>Sobrevive en la zona de combate</b></div><div class="status">JUGADOR<strong>100% · ACTIVO</strong></div><div class="help">W A S D · MOVER &nbsp; SHIFT · CORRER &nbsp; CLIC · DISPARAR</div></div>
+<div id="hud"><div class="brand">LUPAX <span>GAMES</span> PRO</div><div class="mission">OPERACIÓN 01 <b>Sobrevive en la zona de combate</b></div><div class="status">JUGADOR<strong>100% · ACTIVO</strong></div><div class="help">W A S D · MOVER &nbsp; MOUSE · APUNTAR &nbsp; CLIC · DISPARAR &nbsp; R · RECARGAR</div></div>
 <div class="battle" id="battle">RIVALES: <b id="left">8</b> &nbsp; · &nbsp; ELIMINACIONES: <b id="kills">0</b> &nbsp; · &nbsp; VIDA: <b id="health">100</b> &nbsp; · &nbsp; MUNICIÓN: <b id="ammo">30</b></div><div class="crosshair"></div><div class="mobile" id="mobile"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="lookhint">DESLIZA PARA MIRAR</div><button class="action" id="run">DISPARAR</button></div>
-<div class="overlay" id="intro"><div class="panel"><div class="eyebrow">LUPAX ORIGINAL · BATTLE ROYALE</div><h1>LUPAX<br><span>WARZONE</span></h1><p>Entra en una zona de combate, elimina a los rivales y sobrevive. Una experiencia de acción original de LUPAX, con mapa urbano 3D y controles para móvil y PC.</p><div class="features"><span>BATTLE ROYALE</span><span>COMBATE 3D</span><span>ENEMIGOS IA</span><span>MÓVIL + PC</span></div><button class="start" id="play">ENTRAR A LA CIUDAD</button><p class="small">JUEGO ORIGINAL · LUPAX GAMES PRO</p></div></div>
+<div class="overlay" id="intro"><div class="panel"><div class="eyebrow">LUPAX ORIGINAL · COMBATE TÁCTICO FPS</div><h1>LUPAX<br><span>WARZONE</span></h1><p>Combate en primera persona en una ciudad de guerra. Apunta, dispara, recarga y sobrevive contra soldados enemigos controlados por IA.</p><div class="features"><span>PRIMERA PERSONA FPS</span><span>ARMAMENTO 3D</span><span>SOLDADOS IA</span><span>MÓVIL + PC</span></div><button class="start" id="play">ENTRAR A LA CIUDAD</button><p class="small">JUEGO ORIGINAL · LUPAX GAMES PRO</p></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <div id="gameError" style="display:none;position:fixed;z-index:20;left:12px;right:12px;bottom:12px;padding:14px;border:1px solid #ff7272;border-radius:12px;background:#260d14;color:#fff;font:13px/1.45 system-ui;white-space:pre-wrap"></div>
 <script>
@@ -45,6 +45,16 @@ const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd9efff,0x263246,2));const sun=new THREE.DirectionalLight(0xffe6c2,2.7);sun.position.set(-45,75,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
 const material=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+// Arma y brazos en primera persona: modelo original de LUPAX.
+const weapon=new THREE.Group();
+const gunMetal=material(0x17212b,.34,.78),gunEdge=material(0x53616c,.3,.8),gunBlack=material(0x080d13,.5,.35),gripMat=material(0x26313a,.85),sleeve=material(0x18283b,.7,.15),glove=material(0x171d25,.8);
+function gunBox(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);weapon.add(o);return o}
+gunBox(.13,.14,.72,gunMetal,0,0,0);gunBox(.17,.12,.42,gunBlack,0,-.105,.27);gunBox(.09,.09,.62,gunEdge,0,.015,-.49);
+const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.62,12),gunBlack);barrel.rotation.x=Math.PI/2;barrel.position.set(0,.015,-.79);weapon.add(barrel);
+gunBox(.055,.17,.15,gripMat,0,-.17,.18);gunBox(.19,.07,.12,gunBlack,0,.12,-.12);gunBox(.055,.07,.13,gunEdge,0,.18,-.12);gunBox(.07,.16,.22,gripMat,0,-.19,-.12);
+for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.095,.13,.48,10),sleeve);arm.rotation.x=-.9;arm.position.set(side*.27,-.29,-.18);weapon.add(arm);const hand=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),glove);hand.position.set(side*.19,-.18,-.34);weapon.add(hand)}
+weapon.position.set(.34,-.31,-.62);camera.add(weapon);
+
 function cube(w,h,d,mat,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const floor=cube(320,.3,320,material(0x455765),0,-.2,0);floor.receiveShadow=true;
 const asphalt=material(0x1a2732),mark=material(0xc8d8dc),windowMat=material(0x17435b,.22,.45),glass=material(0x102b3d,.18,.55);
@@ -74,7 +84,7 @@ const player=new THREE.Group();scene.add(player);const suit=material(0x17283d,.4
 function limb(parent,w,h,d,m,x,y,z){return cube(w,h,d,m,x,y,z,parent)}
 limb(player,.82,1.02,.48,suit,0,1.34,0);limb(player,.88,.25,.52,cyan,0,1.7,0);limb(player,.56,.6,.56,skin,0,2.2,0);limb(player,.61,.2,.61,black,0,2.52,0);limb(player,.18,.12,.08,cyan,0,2.22,.31);
 const legs=[];for(const s of [-1,1]){const leg=new THREE.Group();leg.position.set(s*.23,.98,0);player.add(leg);limb(leg,.29,.68,.32,suit,0,-.34,0);limb(leg,.34,.17,.5,black,0,-.7,.06);legs.push(leg);const arm=new THREE.Group();arm.position.set(s*.53,1.7,0);player.add(arm);limb(arm,.23,.68,.25,suit,0,-.31,0);limb(arm,.25,.17,.27,cyan,0,-.58,0)}
-player.position.set(0,0,5);
+player.position.set(0,0,5);player.visible=false;
 let yaw=0,started=false,running=false,drag=false,lastX=0,lastY=0,joyX=0,joyY=0;const keys={};const clock=new THREE.Clock();const intro=document.getElementById('intro');
 document.getElementById('play').addEventListener('click',()=>{started=true;intro.style.display='none';if(innerWidth>700)renderer.domElement.requestPointerLock?.()});
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='Shift')running=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key==='Shift')running=false});
@@ -90,7 +100,7 @@ document.getElementById('run').addEventListener('pointerdown',()=>running=true);
 // Sistema de combate original: rivales controlados por IA, disparos, munición y salud.
 const enemies=[],raycaster=new THREE.Raycaster();let ammo=30,health=100,kills=0,lastShot=0,lastHit=0;
 const enemyBody=material(0x26384c,.55,.25),enemyArmor=material(0x9a3548,.4,.3),enemyGlow=new THREE.MeshStandardMaterial({color:0xff526d,emissive:0x8b1029,emissiveIntensity:.8});
-function spawnEnemy(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const torso=cube(.72,1.05,.42,enemyArmor,0,1.25,0,g);cube(.48,.48,.48,enemyBody,0,2.02,0,g);cube(.52,.12,.1,enemyGlow,0,2.08,.25,g);for(const side of [-1,1]){cube(.2,.7,.22,enemyBody,side*.48,1.35,0,g);cube(.23,.72,.24,enemyBody,side*.2,.42,0,g)}enemies.push({group:g,hp:100,body:torso});}
+function spawnEnemy(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const torso=cube(.68,.92,.4,enemyBody,0,1.28,0,g);cube(.22,.48,.34,enemyArmor,0,1.3,.23,g);cube(.43,.43,.43,material(0x8c9aa1,.8),0,2.02,0,g);const helmet=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12,0,Math.PI*2,0,Math.PI*.62),material(0x263b32,.55,.2));helmet.position.set(0,2.22,0);helmet.scale.set(1,1,.95);g.add(helmet);cube(.48,.09,.48,gunBlack,0,2.12,0,g);cube(.5,.13,.12,enemyGlow,0,2.05,.25,g);cube(.25,.62,.32,enemyBody,0,1.25,-.3,g);for(const side of [-1,1]){cube(.2,.7,.22,enemyBody,side*.46,1.35,0,g);cube(.23,.72,.24,enemyBody,side*.2,.42,0,g);cube(.19,.2,.23,enemyArmor,side*.48,1.62,0,g)}const rifle=cube(.11,.12,.86,gunBlack,.34,1.18,.26,g);rifle.rotation.x=.12;enemies.push({group:g,hp:100,body:torso});}
 for(let i=0;i<8;i++){const a=i*Math.PI/4;spawnEnemy(Math.sin(a)*38,Math.cos(a)*38)}
 const healthEl=document.getElementById('health'),ammoEl=document.getElementById('ammo'),killsEl=document.getElementById('kills'),leftEl=document.getElementById('left');
 function refreshBattle(){healthEl.textContent=Math.max(0,Math.round(health));ammoEl.textContent=ammo;killsEl.textContent=kills;leftEl.textContent=enemies.length}
@@ -102,7 +112,7 @@ document.getElementById('run').addEventListener('pointerdown',e=>{e.preventDefau
 
 const desired=new THREE.Vector3(),look=new THREE.Vector3();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(started){let f=(keys.w?1:0)-(keys.s?1:0)-joyY,side=(keys.d?1:0)-(keys.a?1:0)+joyX;const len=Math.hypot(f,side);if(len>.08){f/=Math.max(1,len);side/=Math.max(1,len);const speed=running?11:6.2;const dx=(Math.sin(yaw)*f+Math.cos(yaw)*side)*speed*dt,dz=(Math.cos(yaw)*f-Math.sin(yaw)*side)*speed*dt;const nx=player.position.x+dx,nz=player.position.z+dz;let blocked=false;for(const b of blocks)if(Math.hypot(nx-b.x,nz-b.z)<b.r+1.1){blocked=true;break}if(!blocked){player.position.x=nx;player.position.z=nz}player.rotation.y=Math.atan2(dx,dz);legs.forEach((l,i)=>l.rotation.x=Math.sin(clock.elapsedTime*10+i*Math.PI)*.55)}else legs.forEach(l=>l.rotation.x=THREE.MathUtils.damp(l.rotation.x,0,8,dt));
-desired.set(player.position.x-Math.sin(yaw)*8,player.position.y+4.2,player.position.z-Math.cos(yaw)*8);camera.position.lerp(desired,1-Math.exp(-5*dt));look.set(player.position.x,player.position.y+1.55,player.position.z);camera.lookAt(look);for(const e of enemies){const dx=player.position.x-e.group.position.x,dz=player.position.z-e.group.position.z,dist=Math.hypot(dx,dz);if(dist>2.3){e.group.position.x+=dx/dist*dt*1.25;e.group.position.z+=dz/dist*dt*1.25;e.group.rotation.y=Math.atan2(dx,dz)}else if(performance.now()-lastHit>850){health-=7;lastHit=performance.now();refreshBattle();if(health<=0){health=100;player.position.set(0,0,5);refreshBattle()}}}}renderer.render(scene,camera)}
+camera.position.set(player.position.x,player.position.y+1.68,player.position.z);camera.rotation.order='YXZ';camera.rotation.y=Math.PI-yaw;camera.rotation.x=0;for(const e of enemies){const dx=player.position.x-e.group.position.x,dz=player.position.z-e.group.position.z,dist=Math.hypot(dx,dz);if(dist>2.3){e.group.position.x+=dx/dist*dt*1.25;e.group.position.z+=dz/dist*dt*1.25;e.group.rotation.y=Math.atan2(dx,dz)}else if(performance.now()-lastHit>850){health-=7;lastHit=performance.now();refreshBattle();if(health<=0){health=100;player.position.set(0,0,5);refreshBattle()}}}}renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
 </script>
 </body></html>
