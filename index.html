@@ -10,8 +10,13 @@
 <div id="hud"><div class="brand">LUPAX <span>GAMES PRO</span></div><div class="mission">MISIÓN 01 <b id="missionText">Llega al punto azul</b></div><div class="stats">VELOCIDAD<strong><span id="speed">0</span> KM/H</strong><span id="progress">PUNTO 1 / 5</span></div><div class="bottom">WASD / FLECHAS · CONDUCIR · E · BAJAR/SUBIR</div></div>
 <div id="controls"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><div class="pedals"><button class="pedal" id="brake">FRENO</button><button class="pedal gas" id="gas">GAS</button></div><button class="switch" id="switchMode">BAJAR</button></div>
 <div id="intro"><div class="panel"><div class="eyebrow">LUPAX ORIGINAL · MUNDO ABIERTO 3D</div><h1>LUPAX<br><span>CITY</span></h1><p>Explora la ciudad, conduce por sus calles, camina y completa misiones.</p><div class="chips"><span>CIUDAD 3D</span><span>PEATONES</span><span>TRÁFICO</span><span>CARRO CONDUCIBLE</span></div><button class="start" id="play">ENTRAR A LA CIUDAD</button></div></div>
+<script>
+document.getElementById('play').addEventListener('click',()=>{document.getElementById('intro').style.display='none';document.getElementById('missionText').textContent='Cargando la ciudad…';});
+</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+let THREE;
+try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')}
+catch(firstError){try{THREE=await import('https://unpkg.com/three@0.160.0/build/three.module.js')}catch(secondError){document.getElementById('intro').style.display='grid';document.querySelector('.panel p').textContent='No se pudo cargar el motor 3D. Revisa la conexión y vuelve a intentarlo.';document.getElementById('play').textContent='INTENTAR DE NUEVO';throw secondError}}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ab9c8);scene.fog=new THREE.Fog(0x9ab9c8,90,300);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
