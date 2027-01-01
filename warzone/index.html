@@ -20,13 +20,18 @@ let THREE;
 try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')}catch(e){document.querySelector('.panel p').textContent='No se pudo cargar el motor 3D. Comprueba tu conexión e inténtalo otra vez.';throw e}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa9a9);scene.fog=new THREE.Fog(0x9aa9a9,45,155);
 const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,250);camera.rotation.order='YXZ';
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe4f4ff,0x343d36,2));const sun=new THREE.DirectionalLight(0xffedcf,2.2);sun.position.set(-25,50,20);sun.castShadow=true;scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9edff,0x303a35,2.35));const sun=new THREE.DirectionalLight(0xffe3bd,2.7);sun.position.set(-25,50,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-70;sun.shadow.camera.right=70;sun.shadow.camera.top=70;sun.shadow.camera.bottom=-70;sun.shadow.bias=-0.00025;scene.add(sun);
 const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
 box(180,1,180,mat(0x65715e),0,-.6,0);
 const road=mat(0x343a3b),sand=mat(0x958b70),wall=mat(0x686d68),dark=mat(0x20272a),glass=mat(0x29424a,.3);
-box(18,.08,180,road,0,-.06,0);for(let z=-80;z<90;z+=12)box(.18,.09,5,mat(0xd8d3b4),0,.01,z);
+box(18,.08,180,road,0,-.06,0);
+const curb=mat(0x858b83),sidewalk=mat(0x777c73),stripe=mat(0xe6d9a8),lampMetal=mat(0x202b31,.48),lampGlow=new THREE.MeshStandardMaterial({color:0xffd58a,emissive:0xffa52b,emissiveIntensity:2});
+for(const side of [-1,1]){box(4,.18,180,sidewalk,side*11,-.02,0);box(.35,.28,180,curb,side*9.05,.02,0);box(.12,.1,180,stripe,side*8.65,.025,0)}
+for(let z=-80;z<90;z+=12)box(.18,.09,5,stripe,0,.01,z);
+for(const side of [-1,1])for(let z=-72;z<85;z+=28){const pole=box(.16,5,.16,lampMetal,side*13,2.5,z);const arm=box(1.6,.12,.14,lampMetal,side*12.25,4.85,z);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),lampGlow);bulb.position.set(side*11.5,4.7,z);scene.add(bulb)}
+for(let i=0;i<22;i++){const x=(Math.random()-.5)*110,z=(Math.random()-.5)*130;if(Math.abs(x)<12&&Math.abs(z)<16)continue;const rubble=box(.35+Math.random()*.7,.18+Math.random()*.3,.35+Math.random()*.7,mat(i%2?0x4a504d:0x77776c),x,.12,z);rubble.rotation.y=Math.random()*Math.PI}
 const buildingColliders=[];
 for(let i=0;i<34;i++){const x=(Math.random()-.5)*130,z=(Math.random()-.5)*130;if(Math.abs(x)<13&&Math.abs(z)<18)continue;const w=5+Math.random()*8,h=3+Math.random()*8,d=5+Math.random()*8;const building=box(w,h,d,wall,x,h/2,z);building.userData.blocksShots=true;buildingColliders.push({x,z,halfW:w/2,halfD:d/2});box(w+.2,.3,d+.2,dark,x,h+.15,z);for(let yy=1.5;yy<h-1;yy+=2.4)for(let xx=-w/2+1;xx<w/2-1;xx+=2.5){const windowPane=box(.9,1,.08,glass,x+xx,yy,z+d/2+.05);windowPane.userData.blocksShots=true}}
 for(let i=0;i<24;i++){const x=(Math.random()-.5)*115,z=(Math.random()-.5)*115;if(Math.abs(x)<12&&Math.abs(z)<12)continue;const b=box(2.5,1.3,1.2,sand,x,.65,z);b.rotation.y=Math.random()*3}
