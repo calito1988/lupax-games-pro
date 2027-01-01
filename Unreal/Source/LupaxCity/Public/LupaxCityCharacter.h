@@ -26,6 +26,7 @@ protected:
     void JumpReleased();
     void StartSprint();
     void StopSprint();
+    void TryEnterVehicle();
 
 private:
     UPROPERTY(VisibleAnywhere, Category = "Camera")
