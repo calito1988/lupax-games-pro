@@ -21,7 +21,7 @@ scene.add(new THREE.HemisphereLight(0xd9efff,0x263246,2));const sun=new THREE.Di
 const material=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 function cube(w,h,d,mat,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 const floor=cube(320,.3,320,material(0x455765),0,-.2,0);floor.receiveShadow=true;
-const asphalt=material(0x1a2732),mark=material(0xc8d8dc),windowMat=material(0x17435b,.22,.45);
+const asphalt=material(0x1a2732),mark=material(0xc8d8dc),windowMat=material(0x17435b,.22,.45),glass=material(0x102b3d,.18,.55);
 for(let n=-3;n<=3;n++){let p=n*36;cube(12,.12,300,asphalt,p,-.01,0);cube(300,.12,12,asphalt,0,-.005,p);for(let k=-9;k<=9;k++){cube(.13,.025,3,mark,p,.07,k*15);cube(3,.025,.13,mark,k*15,.07,p)}}
 const blocks=[];
 for(let gx=-3;gx<=3;gx++)for(let gz=-3;gz<=3;gz++){if(gx===0&&gz===0)continue;const cx=gx*36,cz=gz*36;for(let n=0;n<3;n++){const x=cx+(n-1)*10.5,z=cz+(n%2?9:-9),w=8+Math.random()*4,d=9+Math.random()*4,h=13+Math.random()*31;const colors=[0x33485b,0x4b5969,0x354e5c,0x596879,0x293c50];cube(w,h,d,material(colors[Math.floor(Math.random()*colors.length)],.68,.16),x,h/2,z);blocks.push({x,z,r:Math.max(w,d)*.56});cube(w+.2,.3,d+.2,material(0x142b3b),x,h+.12,z);for(let y=3;y<h-2;y+=3.5)for(let wx=-w/2+1.2;wx<w/2-1;wx+=2.4){cube(.9,1.25,.08,windowMat,x+wx,y,z+d/2+.05);cube(.9,1.25,.08,windowMat,x+wx,y,z-d/2-.05)}}}
